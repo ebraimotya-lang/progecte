@@ -1,0 +1,2123 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexusCRM - منصة إدارة علاقات العملاء</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c14;
+    --surface: #111520;
+    --surface2: #161b2e;
+    --border: rgba(255,255,255,0.07);
+    --accent: #4f6ef7;
+    --accent2: #7c3aed;
+    --accent3: #06d6a0;
+    --accent4: #f59e0b;
+    --danger: #ef4444;
+    --text: #e8eaf0;
+    --text2: #8892aa;
+    --text3: #4a5568;
+    --glow: rgba(79, 110, 247, 0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'IBM Plex Sans Arabic', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 2px; }
+
+  /* ===== LAYOUT ===== */
+  .app-shell {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    grid-template-rows: auto 1fr;
+    min-height: 100vh;
+  }
+
+  /* ===== SIDEBAR ===== */
+  .sidebar {
+    grid-row: 1 / -1;
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+
+  .sidebar-brand {
+    padding: 24px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-icon {
+    width: 38px;
+    height: 38px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .brand-text .name {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 0.5px;
+  }
+
+  .brand-text .sub {
+    font-size: 11px;
+    color: var(--text2);
+  }
+
+  .sidebar-nav {
+    padding: 16px 12px;
+    flex: 1;
+  }
+
+  .nav-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    padding: 8px 8px 6px;
+    margin-top: 8px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 2px;
+    color: var(--text2);
+    font-size: 14px;
+    position: relative;
+  }
+
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+
+  .nav-item.active {
+    background: linear-gradient(135deg, rgba(79,110,247,0.2), rgba(124,58,237,0.1));
+    color: var(--accent);
+    border: 1px solid rgba(79,110,247,0.2);
+  }
+
+  .nav-item.active::before {
+    content: '';
+    position: absolute;
+    right: -12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 20px;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+
+  .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+
+  .nav-badge {
+    margin-right: auto;
+    background: var(--danger);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 10px;
+  }
+
+  .sidebar-user {
+    padding: 16px 20px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+  }
+
+  .user-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f59e0b, #ef4444);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  .user-avatar::after {
+    content: '';
+    position: absolute;
+    bottom: 1px;
+    right: 1px;
+    width: 8px;
+    height: 8px;
+    background: var(--accent3);
+    border-radius: 50%;
+    border: 2px solid var(--surface);
+  }
+
+  .user-info .user-name { font-size: 13px; font-weight: 600; }
+  .user-info .user-role { font-size: 11px; color: var(--text2); }
+
+  /* ===== TOPBAR ===== */
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 28px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(10px);
+  }
+
+  .topbar-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .topbar-search {
+    flex: 1;
+    max-width: 400px;
+    margin-right: auto;
+    position: relative;
+  }
+
+  .topbar-search input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 16px 8px 40px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s;
+    direction: rtl;
+  }
+
+  .topbar-search input:focus { border-color: var(--accent); }
+  .topbar-search input::placeholder { color: var(--text3); }
+
+  .topbar-search .search-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text3);
+    font-size: 14px;
+  }
+
+  .topbar-actions { display: flex; align-items: center; gap: 10px; }
+
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    font-size: 16px;
+  }
+
+  .icon-btn:hover { background: var(--border); border-color: var(--accent); }
+
+  .icon-btn .notif-dot {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 7px;
+    height: 7px;
+    background: var(--danger);
+    border-radius: 50%;
+    border: 1.5px solid var(--surface);
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 9px 18px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 4px 20px rgba(79,110,247,0.4); }
+
+  /* ===== MAIN CONTENT ===== */
+  .main {
+    overflow-y: auto;
+    min-height: calc(100vh - 60px);
+  }
+
+  /* ===== PAGES ===== */
+  .page { display: none; padding: 28px; animation: fadeIn 0.3s ease; }
+  .page.active { display: block; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .page-header { margin-bottom: 28px; }
+  .page-header h1 { font-family: 'Syne', sans-serif; font-size: 24px; font-weight: 700; }
+  .page-header p { color: var(--text2); font-size: 14px; margin-top: 4px; }
+
+  /* ===== STATS GRID ===== */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .stats-grid-3 { grid-template-columns: repeat(3, 1fr); }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+
+  .stat-card:hover { border-color: rgba(79,110,247,0.3); transform: translateY(-2px); }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .stat-card:hover::before { opacity: 1; }
+
+  .stat-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+
+  .stat-label { font-size: 12px; color: var(--text2); font-weight: 500; }
+
+  .stat-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+  }
+
+  .stat-icon.blue { background: rgba(79,110,247,0.15); }
+  .stat-icon.green { background: rgba(6,214,160,0.15); }
+  .stat-icon.purple { background: rgba(124,58,237,0.15); }
+  .stat-icon.amber { background: rgba(245,158,11,0.15); }
+  .stat-icon.red { background: rgba(239,68,68,0.15); }
+
+  .stat-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .stat-change {
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .stat-change.up { color: var(--accent3); }
+  .stat-change.down { color: var(--danger); }
+
+  /* ===== CARDS ===== */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .card-header {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .card-subtitle { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+  .card-actions { display: flex; align-items: center; gap: 8px; }
+
+  /* ===== TABLE ===== */
+  .table-wrap { overflow-x: auto; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  thead th {
+    padding: 12px 22px;
+    text-align: right;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    background: rgba(255,255,255,0.02);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+    cursor: pointer;
+  }
+
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: rgba(255,255,255,0.03); }
+
+  td {
+    padding: 14px 22px;
+    font-size: 13px;
+    vertical-align: middle;
+  }
+
+  /* ===== AVATAR ===== */
+  .avatar-circle {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .client-cell { display: flex; align-items: center; gap: 10px; }
+  .client-name { font-weight: 600; font-size: 14px; }
+  .client-email { font-size: 11px; color: var(--text2); }
+
+  /* ===== BADGES ===== */
+  .badge {
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; }
+
+  .badge.active { background: rgba(6,214,160,0.15); color: var(--accent3); }
+  .badge.active::before { background: var(--accent3); }
+  .badge.inactive { background: rgba(255,255,255,0.06); color: var(--text2); }
+  .badge.inactive::before { background: var(--text3); }
+  .badge.high { background: rgba(239,68,68,0.15); color: #f87171; }
+  .badge.high::before { background: #f87171; }
+  .badge.medium { background: rgba(245,158,11,0.15); color: var(--accent4); }
+  .badge.medium::before { background: var(--accent4); }
+  .badge.low { background: rgba(6,214,160,0.15); color: var(--accent3); }
+  .badge.low::before { background: var(--accent3); }
+  .badge.in-progress { background: rgba(79,110,247,0.15); color: var(--accent); }
+  .badge.in-progress::before { background: var(--accent); }
+  .badge.open { background: rgba(6,214,160,0.12); color: var(--accent3); }
+  .badge.open::before { background: var(--accent3); }
+  .badge.resolved { background: rgba(255,255,255,0.06); color: var(--text2); }
+  .badge.resolved::before { background: var(--text3); }
+  .badge.paid { background: rgba(6,214,160,0.15); color: var(--accent3); }
+  .badge.paid::before { background: var(--accent3); }
+  .badge.pending { background: rgba(245,158,11,0.15); color: var(--accent4); }
+  .badge.pending::before { background: var(--accent4); }
+  .badge.overdue { background: rgba(239,68,68,0.15); color: #f87171; }
+  .badge.overdue::before { background: #f87171; }
+
+  /* ===== ACTION BTN ===== */
+  .action-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text2);
+    border-radius: 8px;
+    padding: 6px 10px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: all 0.2s;
+  }
+
+  .action-btn:hover { background: var(--surface2); color: var(--text); }
+
+  /* ===== TABLE FOOTER ===== */
+  .table-footer {
+    padding: 14px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--text2);
+  }
+
+  .pagination { display: flex; gap: 4px; }
+
+  .page-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: none;
+    color: var(--text2);
+    cursor: pointer;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+
+  .page-btn:hover { background: var(--surface2); color: var(--text); }
+  .page-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+  /* ===== GRID LAYOUTS ===== */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+  .grid-cols-2-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+
+  /* ===== CHART ===== */
+  .chart-container {
+    padding: 20px 22px;
+    height: 200px;
+    position: relative;
+  }
+
+  .chart-svg { width: 100%; height: 100%; }
+
+  /* ===== DASHBOARD SPECIFIC ===== */
+  .donut-wrap {
+    padding: 24px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .donut-svg { width: 100px; height: 100px; flex-shrink: 0; }
+
+  .donut-legend { flex: 1; }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-size: 13px;
+  }
+
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  .legend-count { margin-right: auto; font-weight: 700; font-family: 'Syne', sans-serif; }
+
+  /* ===== TEAM CARDS ===== */
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    padding: 22px;
+  }
+
+  .team-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    text-align: center;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+
+  .team-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+
+  .team-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    margin: 0 auto 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 700;
+    position: relative;
+  }
+
+  .team-avatar .status-dot {
+    position: absolute;
+    bottom: 3px;
+    right: 3px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid var(--surface);
+  }
+
+  .team-name { font-weight: 700; font-size: 14px; margin-bottom: 2px; }
+  .team-role { font-size: 11px; color: var(--accent); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; }
+  .team-email { font-size: 11px; color: var(--text2); margin-bottom: 14px; }
+
+  .team-perf {
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 11px;
+    color: var(--text2);
+    margin-bottom: 12px;
+  }
+
+  .team-perf strong { font-size: 14px; color: var(--text); font-family: 'Syne', sans-serif; font-weight: 700; display: block; }
+
+  .team-actions { display: flex; gap: 8px; }
+  .team-actions button {
+    flex: 1;
+    padding: 7px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: none;
+    color: var(--text2);
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 500;
+  }
+
+  .team-actions button:hover { background: var(--surface); color: var(--text); border-color: var(--accent); }
+  .team-actions button.msg { background: linear-gradient(135deg, rgba(79,110,247,0.2), rgba(124,58,237,0.1)); border-color: rgba(79,110,247,0.3); color: var(--accent); }
+
+  /* ===== PERFORMANCE BAR ===== */
+  .perf-row { margin-bottom: 14px; }
+  .perf-label { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 13px; }
+  .perf-bar-bg { height: 6px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+  .perf-bar-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width 1s ease; }
+
+  /* ===== SETTINGS ===== */
+  .settings-grid { display: grid; grid-template-columns: 200px 1fr; gap: 24px; }
+  .settings-nav { display: flex; flex-direction: column; gap: 2px; }
+  .settings-nav-item { padding: 10px 14px; border-radius: 10px; cursor: pointer; font-size: 14px; color: var(--text2); transition: all 0.2s; display: flex; align-items: center; gap: 8px; }
+  .settings-nav-item:hover { background: var(--surface2); color: var(--text); }
+  .settings-nav-item.active { background: rgba(79,110,247,0.15); color: var(--accent); }
+
+  .settings-section { margin-bottom: 28px; }
+  .settings-section-title { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+  .settings-section-desc { font-size: 13px; color: var(--text2); margin-bottom: 18px; }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-label { font-size: 12px; font-weight: 600; color: var(--text2); }
+  .form-input {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    direction: rtl;
+  }
+
+  .form-input:focus { border-color: var(--accent); }
+
+  .profile-avatar-wrap { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+  .profile-avatar-big {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .security-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+  .security-card { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+  .security-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+
+  .two-fa-badge {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    background: rgba(6,214,160,0.15);
+    color: var(--accent3);
+    font-weight: 600;
+    margin-right: auto;
+  }
+
+  .notif-table { width: 100%; border-collapse: collapse; }
+  .notif-table th { text-align: right; font-size: 11px; color: var(--text3); text-transform: uppercase; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .notif-table td { padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .notif-table td:not(:first-child) { text-align: center; }
+
+  .checkbox {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    border: 1.5px solid var(--accent);
+    background: rgba(79,110,247,0.2);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    color: var(--accent);
+    transition: all 0.2s;
+  }
+
+  .checkbox.unchecked { background: none; border-color: var(--border); color: transparent; }
+
+  /* ===== HELP CENTER ===== */
+  .help-hero {
+    background: linear-gradient(135deg, var(--surface), var(--surface2));
+    border-radius: 16px;
+    padding: 48px;
+    text-align: center;
+    margin-bottom: 28px;
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .help-hero::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(79,110,247,0.1) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .help-hero h1 { font-family: 'Syne', sans-serif; font-size: 32px; font-weight: 800; margin-bottom: 8px; }
+  .help-hero p { color: var(--text2); font-size: 15px; margin-bottom: 24px; }
+
+  .help-search {
+    max-width: 500px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .help-search input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 48px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s;
+    direction: rtl;
+  }
+
+  .help-search input:focus { border-color: var(--accent); }
+  .help-search .s-icon { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); color: var(--text3); }
+
+  .help-cats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+
+  .help-cat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 18px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .help-cat:hover { border-color: var(--accent); transform: translateY(-2px); }
+
+  .help-cat-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: rgba(79,110,247,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    margin-bottom: 12px;
+  }
+
+  .help-cat h3 { font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+  .help-cat p { font-size: 12px; color: var(--text2); line-height: 1.5; }
+
+  .help-articles-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+
+  .article-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+
+  .article-item:hover { color: var(--accent); }
+  .article-item:last-child { border-bottom: none; }
+
+  .help-cta {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+  }
+
+  .help-cta h3 { font-weight: 700; font-size: 15px; margin-bottom: 8px; }
+  .help-cta p { font-size: 13px; color: var(--text2); margin-bottom: 16px; }
+
+  .btn-chat {
+    width: 100%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 12px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .btn-chat:hover { opacity: 0.9; }
+
+  .btn-ticket {
+    width: 100%;
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 12px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .btn-ticket:hover { background: var(--surface2); }
+
+  /* ===== TICKET ID ===== */
+  .ticket-id {
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 13px;
+    font-family: 'Syne', sans-serif;
+  }
+
+  /* ===== STARS ===== */
+  .stars { color: var(--accent4); font-size: 13px; }
+
+  /* ===== NOTIFICATIONS PANEL ===== */
+  .notif-panel {
+    position: fixed;
+    top: 70px;
+    left: 24px;
+    width: 380px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    z-index: 1000;
+    display: none;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    animation: slideDown 0.2s ease;
+  }
+
+  @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+  .notif-panel.show { display: block; }
+
+  .notif-panel-header {
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .notif-panel-header h3 { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px; }
+  .notif-count { font-size: 11px; color: var(--text2); }
+
+  .mark-all { font-size: 12px; color: var(--accent); cursor: pointer; }
+
+  .notif-list { max-height: 380px; overflow-y: auto; }
+
+  .notif-item {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 12px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .notif-item:hover { background: rgba(255,255,255,0.02); }
+  .notif-item:last-child { border-bottom: none; }
+
+  .notif-icon-wrap {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .notif-content h4 { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .notif-content p { font-size: 12px; color: var(--text2); line-height: 1.5; }
+  .notif-time { font-size: 11px; color: var(--text3); margin-top: 6px; }
+
+  .notif-actions { display: flex; gap: 8px; margin-top: 8px; }
+  .notif-btn {
+    padding: 5px 12px;
+    border-radius: 8px;
+    border: none;
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .notif-btn.primary { background: var(--accent); color: white; }
+  .notif-btn.sec { background: var(--surface2); color: var(--text2); }
+
+  .notif-footer {
+    padding: 14px 20px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .notif-footer a { font-size: 13px; color: var(--accent); cursor: pointer; }
+
+  /* ===== LOGIN PAGE ===== */
+  .login-page {
+    display: none;
+    min-height: 100vh;
+    background: var(--bg);
+  }
+
+  .login-page.active { display: grid; grid-template-columns: 1fr 1fr; }
+
+  .login-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 60px 64px;
+    direction: rtl;
+  }
+
+  .login-logo { display: flex; align-items: center; gap: 12px; margin-bottom: 48px; }
+
+  .login-title { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; margin-bottom: 8px; }
+  .login-sub { font-size: 14px; color: var(--text2); margin-bottom: 36px; }
+
+  .login-right {
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .login-right::before {
+    content: '';
+    position: absolute;
+    top: -100px;
+    right: -100px;
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(79,110,247,0.15) 0%, transparent 70%);
+  }
+
+  .login-right::after {
+    content: '';
+    position: absolute;
+    bottom: -100px;
+    left: -100px;
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(124,58,237,0.1) 0%, transparent 70%);
+  }
+
+  .login-illustration {
+    width: 280px;
+    height: 280px;
+    background: linear-gradient(135deg, rgba(79,110,247,0.1), rgba(124,58,237,0.05));
+    border: 1px solid rgba(79,110,247,0.2);
+    border-radius: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 80px;
+    margin-bottom: 28px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .login-right-title { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; text-align: center; margin-bottom: 10px; position: relative; z-index: 1; }
+  .login-right-sub { font-size: 14px; color: var(--text2); text-align: center; line-height: 1.6; position: relative; z-index: 1; }
+
+  /* ===== SALES CHART ===== */
+  .revenue-chart-area { padding: 10px 22px 16px; }
+
+  /* ===== INVOICE LINK ===== */
+  .invoice-id { color: var(--accent); font-family: 'Syne', sans-serif; font-weight: 700; }
+
+  /* ===== FILTER CHIP ===== */
+  .filter-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: none;
+    color: var(--text2);
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 500;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  .chip.active { background: rgba(79,110,247,0.15); border-color: rgba(79,110,247,0.4); color: var(--accent); }
+
+  /* ===== OVERLAY ===== */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 500;
+    display: none;
+  }
+  .overlay.show { display: block; }
+
+  /* ===== MONTH BADGE ===== */
+  .month-select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  /* ===== MEMBER ROW ===== */
+  .member-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 22px;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+    cursor: pointer;
+  }
+  .member-row:hover { background: rgba(255,255,255,0.02); }
+  .member-row:last-child { border-bottom: none; }
+  .member-info { flex: 1; }
+  .member-name { font-size: 14px; font-weight: 600; }
+  .member-title { font-size: 12px; color: var(--text2); }
+
+  /* ===== BILLING ===== */
+  .billing-plan {
+    background: linear-gradient(135deg, rgba(79,110,247,0.15), rgba(124,58,237,0.08));
+    border: 1px solid rgba(79,110,247,0.3);
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 16px;
+  }
+
+  .plan-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .plan-name { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 18px; }
+  .plan-price { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800; }
+  .plan-price span { font-size: 14px; font-weight: 400; color: var(--text2); }
+  .plan-feature { font-size: 13px; color: var(--text2); display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+  .plan-feature::before { content: '✓'; color: var(--accent3); font-weight: 700; }
+
+</style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div class="login-page active" id="loginPage">
+  <div class="login-left">
+    <div class="login-logo">
+      <div class="brand-icon">⚡</div>
+      <div class="brand-text">
+        <div class="name">NexusCRM</div>
+        <div class="sub">منصة إدارة العملاء</div>
+      </div>
+    </div>
+    <h1 class="login-title">تسجيل الدخول</h1>
+    <p class="login-sub">أهلاً بك مجدداً! يرجى إدخال بياناتك للمتابعة.</p>
+
+    <div class="form-group" style="margin-bottom:16px;">
+      <label class="form-label">البريد الإلكتروني</label>
+      <input type="email" class="form-input" placeholder="name@company.com">
+    </div>
+
+    <div class="form-group" style="margin-bottom:8px;">
+      <div style="display:flex;justify-content:space-between;">
+        <label class="form-label">كلمة المرور</label>
+        <a style="font-size:12px;color:var(--accent);cursor:pointer;">نسيت كلمة المرور؟</a>
+      </div>
+      <input type="password" class="form-input" value="••••••••">
+    </div>
+
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:24px;font-size:13px;color:var(--text2);">
+      <div class="checkbox">✓</div>
+      <span>تذكرني على هذا الجهاز</span>
+    </div>
+
+    <button class="btn-primary" style="width:100%;justify-content:center;padding:14px;font-size:15px;" onclick="goToApp()">
+      دخول للمنصة ←
+    </button>
+
+    <p style="text-align:center;margin-top:24px;font-size:13px;color:var(--text2);">
+      ليس لديك حساب؟ <a style="color:var(--accent);cursor:pointer;">تواصل مع الإدارة</a>
+    </p>
+  </div>
+
+  <div class="login-right">
+    <div class="login-illustration">🌱</div>
+    <h2 class="login-right-title">ارتقِ بمبيعاتك إلى آفاق جديدة</h2>
+    <p class="login-right-sub">منصة CRM المتكاملة لإدارة علاقات العملاء<br>وتحليل البيانات بدقة واحترافية عالية.</p>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div class="app-shell" id="appShell" style="display:none;">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">⚡</div>
+      <div class="brand-text">
+        <div class="name">NexusCRM</div>
+        <div class="sub">لوحة التحكم</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-label">الرئيسية</div>
+      <div class="nav-item active" onclick="showPage('dashboard', this)">
+        <span class="nav-icon">⊞</span> لوحة التحكم
+      </div>
+
+      <div class="nav-label">إدارة</div>
+      <div class="nav-item" onclick="showPage('clients', this)">
+        <span class="nav-icon">👥</span> العملاء
+      </div>
+      <div class="nav-item" onclick="showPage('sales', this)">
+        <span class="nav-icon">📈</span> المبيعات
+      </div>
+      <div class="nav-item" onclick="showPage('complaints', this)">
+        <span class="nav-icon">🎫</span> الشكاوى
+        <span class="nav-badge">12</span>
+      </div>
+      <div class="nav-item" onclick="showPage('team', this)">
+        <span class="nav-icon">🤝</span> الفريق
+      </div>
+
+      <div class="nav-label">النظام</div>
+      <div class="nav-item" onclick="showPage('settings', this)">
+        <span class="nav-icon">⚙️</span> الإعدادات
+      </div>
+      <div class="nav-item" onclick="showPage('help', this)">
+        <span class="nav-icon">❓</span> المساعدة
+      </div>
+    </nav>
+
+    <div class="sidebar-user">
+      <div class="user-avatar">AJ</div>
+      <div class="user-info">
+        <div class="user-name">Alex Johnson</div>
+        <div class="user-role">مدير النظام</div>
+      </div>
+      <span style="color:var(--text3);font-size:18px;margin-right:auto;cursor:pointer;">⋮</span>
+    </div>
+  </aside>
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <span class="topbar-title" id="topbarTitle">لوحة التحكم</span>
+    <div class="topbar-search">
+      <span class="search-icon">🔍</span>
+      <input type="text" placeholder="بحث عن عملاء، فواتير، تقارير...">
+    </div>
+    <div class="topbar-actions">
+      <div class="icon-btn" onclick="toggleNotif()">
+        🔔
+        <div class="notif-dot"></div>
+      </div>
+      <button class="btn-primary" id="topbarAction">+ إنشاء جديد</button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <h1>مرحباً، Alex 👋</h1>
+        <p>إليك نظرة عامة على أداء شركتك اليوم.</p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-label">إجمالي المبيعات</span>
+            <div class="stat-icon blue">💰</div>
+          </div>
+          <div class="stat-value">$128,430</div>
+          <div class="stat-change up">↑ 12.5% مقارنة بالشهر الماضي</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-label">عملاء جدد</span>
+            <div class="stat-icon green">👤</div>
+          </div>
+          <div class="stat-value">412</div>
+          <div class="stat-change up">↑ 8.2% نمو جديد</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-label">الشكاوى المفتوحة</span>
+            <div class="stat-icon red">⚠️</div>
+          </div>
+          <div class="stat-value">14</div>
+          <div class="stat-change down">↓ 2.4% من الأسبوع الماضي</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-label">أداء الفريق</span>
+            <div class="stat-icon purple">🏆</div>
+          </div>
+          <div class="stat-value">94.2%</div>
+          <div class="stat-change up">↑ 5.1% تحسن ملحوظ</div>
+        </div>
+      </div>
+
+      <div class="grid-cols-2-1" style="margin-bottom:20px;">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">نظرة المبيعات الشهرية</div>
+              <div class="card-subtitle">أداء الإيرادات خلال العام المالي الحالي</div>
+            </div>
+            <select class="month-select"><option>عام 2023</option><option>عام 2024</option></select>
+          </div>
+          <div class="chart-container">
+            <svg class="chart-svg" viewBox="0 0 600 160" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#4f6ef7" stop-opacity="0.3"/>
+                  <stop offset="100%" stop-color="#4f6ef7" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path d="M0,120 C50,100 80,60 120,50 C160,40 180,90 220,100 C260,110 280,40 340,30 C380,22 420,70 460,80 C490,87 540,20 600,10" fill="none" stroke="#4f6ef7" stroke-width="2.5"/>
+              <path d="M0,120 C50,100 80,60 120,50 C160,40 180,90 220,100 C260,110 280,40 340,30 C380,22 420,70 460,80 C490,87 540,20 600,10 L600,160 L0,160 Z" fill="url(#chartGrad)"/>
+              <path d="M0,140 C80,138 160,136 220,134 C300,132 380,130 460,128 C510,127 560,126 600,125" fill="none" stroke="#374151" stroke-width="1.5" stroke-dasharray="4,4"/>
+              <!-- dots -->
+              <circle cx="120" cy="50" r="4" fill="#4f6ef7"/>
+              <circle cx="340" cy="30" r="4" fill="#4f6ef7"/>
+              <circle cx="460" cy="80" r="4" fill="#4f6ef7"/>
+              <circle cx="600" cy="10" r="4" fill="#4f6ef7"/>
+            </svg>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:0 22px 16px;font-size:11px;color:var(--text3);">
+            <span>يناير</span><span>فبراير</span><span>مارس</span><span>أبريل</span><span>مايو</span><span>يونيو</span><span>يوليو</span><span>أغسطس</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">حالة التذاكر</div>
+              <div class="card-subtitle">توزيع الحالات</div>
+            </div>
+          </div>
+          <div class="donut-wrap">
+            <svg class="donut-svg" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="35" fill="none" stroke="#1a2035" stroke-width="18"/>
+              <circle cx="50" cy="50" r="35" fill="none" stroke="#4f6ef7" stroke-width="18" stroke-dasharray="195 25" stroke-dashoffset="25" transform="rotate(-90 50 50)"/>
+              <circle cx="50" cy="50" r="35" fill="none" stroke="#6366f1" stroke-width="18" stroke-dasharray="37 183" stroke-dashoffset="-170" transform="rotate(-90 50 50)"/>
+              <circle cx="50" cy="50" r="35" fill="none" stroke="#374151" stroke-width="18" stroke-dasharray="14 206" stroke-dashoffset="-207" transform="rotate(-90 50 50)"/>
+              <text x="50" y="46" text-anchor="middle" fill="white" font-size="12" font-weight="800" font-family="Syne">88%</text>
+              <text x="50" y="58" text-anchor="middle" fill="#8892aa" font-size="6">كفاءة</text>
+            </svg>
+            <div class="donut-legend">
+              <div class="legend-item">
+                <div class="legend-dot" style="background:#4f6ef7;"></div>
+                <span style="color:var(--text2);">محلولة</span>
+                <span class="legend-count">642</span>
+              </div>
+              <div class="legend-item">
+                <div class="legend-dot" style="background:#6366f1;"></div>
+                <span style="color:var(--text2);">معلقة</span>
+                <span class="legend-count">128</span>
+              </div>
+              <div class="legend-item">
+                <div class="legend-dot" style="background:#374151;"></div>
+                <span style="color:var(--text2);">مفتوحة</span>
+                <span class="legend-count">42</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">أداء الفريق</div>
+          </div>
+          <a style="font-size:13px;color:var(--accent);cursor:pointer;">عرض جميع الأعضاء</a>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>الموظف</th>
+              <th>العملاء المُدارون</th>
+              <th>نسبة الإغلاق</th>
+              <th>التقييم</th>
+              <th>إجراء</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><div class="client-cell"><div class="avatar-circle" style="background:linear-gradient(135deg,#f59e0b,#ef4444);">SC</div><div><div class="client-name">Sarah Chen</div><div class="client-email">كبيرة مبيعات</div></div></div></td>
+              <td>84</td>
+              <td><div style="display:flex;align-items:center;gap:10px;"><div style="flex:1;height:6px;background:var(--surface2);border-radius:3px;"><div style="width:92%;height:100%;background:linear-gradient(90deg,#4f6ef7,#7c3aed);border-radius:3px;"></div></div><span style="font-size:13px;font-weight:600;color:var(--accent);">92%</span></div></td>
+              <td><span class="stars">★★★★★</span></td>
+              <td><button class="action-btn">⋮</button></td>
+            </tr>
+            <tr>
+              <td><div class="client-cell"><div class="avatar-circle" style="background:linear-gradient(135deg,#06d6a0,#3b82f6);">MT</div><div><div class="client-name">Marcus Thompson</div><div class="client-email">مدير حسابات</div></div></div></td>
+              <td>62</td>
+              <td><div style="display:flex;align-items:center;gap:10px;"><div style="flex:1;height:6px;background:var(--surface2);border-radius:3px;"><div style="width:78%;height:100%;background:linear-gradient(90deg,#4f6ef7,#7c3aed);border-radius:3px;"></div></div><span style="font-size:13px;font-weight:600;color:var(--accent);">78%</span></div></td>
+              <td><span class="stars">★★★★</span><span style="color:var(--text3);">★</span></td>
+              <td><button class="action-btn">⋮</button></td>
+            </tr>
+            <tr>
+              <td><div class="client-cell"><div class="avatar-circle" style="background:linear-gradient(135deg,#a78bfa,#ec4899);">ER</div><div><div class="client-name">Elena Rodriguez</div><div class="client-email">استشارية مبيعات</div></div></div></td>
+              <td>55</td>
+              <td><div style="display:flex;align-items:center;gap:10px;"><div style="flex:1;height:6px;background:var(--surface2);border-radius:3px;"><div style="width:85%;height:100%;background:linear-gradient(90deg,#4f6ef7,#7c3aed);border-radius:3px;"></div></div><span style="font-size:13px;font-weight:600;color:var(--accent);">85%</span></div></td>
+              <td><span class="stars">★★★★★</span></td>
+              <td><button class="action-btn">⋮</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- CLIENTS PAGE -->
+    <div class="page" id="page-clients">
+      <div class="page-header">
+        <h1>العملاء</h1>
+        <p>عرض وإدارة قاعدة عملاء مؤسستك.</p>
+      </div>
+
+      <div class="stats-grid stats-grid-3" style="margin-bottom:20px;">
+        <div class="stat-card">
+          <div class="stat-header"><span class="stat-label">إجمالي العملاء</span><div class="stat-icon blue">👥</div></div>
+          <div class="stat-value">1,284</div>
+          <div class="stat-change up">↑ 5% من الشهر الماضي</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header"><span class="stat-label">نشطون الآن</span><div class="stat-icon green">✅</div></div>
+          <div class="stat-value">842</div>
+          <div class="stat-change up">● مستخدمون مباشرون</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header"><span class="stat-label">جدد هذا الشهر</span><div class="stat-icon purple">🆕</div></div>
+          <div class="stat-value">+12%</div>
+          <div class="stat-change up">↑ مؤشر النمو</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">العملاء النشطون <span style="font-size:13px;color:var(--text2);font-weight:400;margin-right:8px;">124 نتيجة</span></div>
+          </div>
+          <div class="card-actions">
+            <div class="icon-btn" style="font-size:14px;">⊟</div>
+            <div class="icon-btn" style="font-size:14px;">⬇</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الاسم</th>
+                <th>الشركة</th>
+                <th>الحالة</th>
+                <th>آخر تواصل</th>
+                <th>إجراء</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><div class="client-cell"><div class="avatar-circle" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8);">JD</div><div><div class="client-name">John Doe</div></div></div></td>
+                <td style="color:var(--text2);">TechFlow Inc.</td>
+                <td><span class="badge active">نشط</span></td>
+                <td style="color:var(--text2);">منذ ساعتين</td>
+                <td><button class="action-btn">⋮</button></td>
+              </tr>
+              <tr>
+                <td><div class="client-cell"><div class="avatar-circle" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9);">AS</div><div><div class="client-name">Alice Smith</div></div></div></td>
+                <td style="color:var(--text2);">Innovate LLC</td>
+                <td><span class="badge active">نشط</span></td>
+                <td style="color:var(--text2);">منذ 5 ساعات</td>
+                <td><button class="action-btn">⋮</button></td>
+              </tr>
+              <tr>
+                <td><div class="client-cell"><div class="avatar-circle" style="background:linear-gradient(135deg,#6b7280,#374151);">BK</div><div><div class="client-name">Bob Knight</div></div></div></td>
+                <td style="color:var(--text2);">DataCorp</td>
+                <td><span class="badge inactive">غير نشط</span></td>
+                <td style="color:var(--text2);">24 أكت 2023</td>
+                <td><button class="action-btn">⋮</button></td>
+              </tr>
+              <tr>
+                <td><div class="client-cell"><div class="avatar-circle" style="background:linear-gradient(135deg,#10b981,#059669);">EM</div><div><div class="client-name">Eva Martinez</div></div></div></td>
+                <td style="color:var(--text2);">CloudNine</td>
+                <td><span class="badge active">نشط</span></td>
+                <td style="color:var(--text2);">23 أكت 2023</td>
+                <td><button class="action-btn">⋮</button></td>
+              </tr>
+              <tr>
+                <td><div class="client-cell"><div class="avatar-circle" style="background:linear-gradient(135deg,#f59e0b,#d97706);">CL</div><div><div class="client-name">Chris Lee</div></div></div></td>
+                <td style="color:var(--text2);">GreenTech</td>
+                <td><span class="badge inactive">غير نشط</span></td>
+                <td style="color:var(--text2);">20 أكت 2023</td>
+                <td><button class="action-btn">⋮</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-footer">
+          <span>عرض 1-5 من 124 سجل</span>
+          <div class="pagination">
+            <button class="page-btn">‹</button>
+            <button class="page-btn active">1</button>
+            <button class="page-btn">2</button>
+            <button class="page-btn">3</button>
+            <button class="page-btn" style="pointer-events:none">...</button>
+            <button class="page-btn">12</button>
+            <button class="page-btn">›</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SALES PAGE -->
+    <div class="page" id="page-sales">
+      <div class="page-header">
+        <h1>نظرة عامة على المبيعات</h1>
+      </div>
+
+      <div class="stats-grid stats-grid-3" style="margin-bottom:20px;">
+        <div class="stat-card">
+          <div class="stat-header"><span class="stat-label">إجمالي الإيرادات</span><div class="stat-icon blue">💵</div></div>
+          <div class="stat-value">$128,430</div>
+          <div class="stat-change up">↑ 12.5% مقارنة بالشهر الماضي</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header"><span class="stat-label">الفواتير المعلقة</span><div class="stat-icon amber">🧾</div></div>
+          <div class="stat-value">24</div>
+          <div class="stat-change up">↑ 2% زيادة حجم</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header"><span class="stat-label">معدل التحويل</span><div class="stat-icon purple">🎯</div></div>
+          <div class="stat-value">3.2%</div>
+          <div class="stat-change down">↓ 0.4% من أمس</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-header">
+          <div>
+            <div class="card-title">الإيرادات مقابل الهدف</div>
+            <div class="card-subtitle">أداء المبيعات الشهري مقارنة بالأهداف التجارية</div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:center;font-size:13px;">
+            <span style="display:flex;align-items:center;gap:6px;"><span style="width:10px;height:10px;border-radius:50%;background:var(--accent);display:inline-block;"></span> الإيرادات</span>
+            <span style="display:flex;align-items:center;gap:6px;"><span style="width:10px;height:10px;border-radius:50%;background:var(--text3);display:inline-block;"></span> الهدف</span>
+          </div>
+        </div>
+        <div class="chart-container" style="height:220px;">
+          <svg class="chart-svg" viewBox="0 0 600 180" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="salesGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#4f6ef7" stop-opacity="0.25"/>
+                <stop offset="100%" stop-color="#4f6ef7" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path d="M0,160 C30,140 60,80 100,60 C140,40 160,120 200,130 C240,140 260,50 320,30 C360,15 400,90 440,100 C470,107 530,20 600,5" fill="none" stroke="#4f6ef7" stroke-width="2.5"/>
+            <path d="M0,160 C30,140 60,80 100,60 C140,40 160,120 200,130 C240,140 260,50 320,30 C360,15 400,90 440,100 C470,107 530,20 600,5 L600,180 L0,180 Z" fill="url(#salesGrad)"/>
+            <path d="M0,150 C100,148 200,145 300,142 C400,139 500,136 600,133" fill="none" stroke="#374151" stroke-width="1.5" stroke-dasharray="5,4"/>
+          </svg>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:0 22px 16px;font-size:11px;color:var(--text3);">
+          <span>يناير</span><span>فبراير</span><span>مارس</span><span>أبريل</span><span>مايو</span><span>يونيو</span><span>يوليو</span><span>أغسطس</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">آخر المعاملات</div>
+          <a style="font-size:13px;color:var(--accent);cursor:pointer;">عرض الكل</a>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>رقم الفاتورة</th>
+              <th>العميل</th>
+              <th>المبلغ</th>
+              <th>التاريخ</th>
+              <th>حالة الدفع</th>
+              <th>إجراء</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="invoice-id">#INV-0082</span></td>
+              <td><div class="client-cell"><div class="avatar-circle" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9);font-size:11px;">AS</div><span>Acme Solutions</span></div></td>
+              <td style="font-weight:700;">$4,200.00</td>
+              <td style="color:var(--text2);">24 أكت 2023</td>
+              <td><span class="badge paid">مدفوع</span></td>
+              <td><button class="action-btn">⋮</button></td>
+            </tr>
+            <tr>
+              <td><span class="invoice-id">#INV-0081</span></td>
+              <td><div class="client-cell"><div class="avatar-circle" style="background:linear-gradient(135deg,#10b981,#059669);font-size:11px;">GT</div><span>Global Tech</span></div></td>
+              <td style="font-weight:700;">$1,850.50</td>
+              <td style="color:var(--text2);">22 أكت 2023</td>
+              <td><span class="badge pending">معلق</span></td>
+              <td><button class="action-btn">⋮</button></td>
+            </tr>
+            <tr>
+              <td><span class="invoice-id">#INV-0080</span></td>
+              <td><div class="client-cell"><div class="avatar-circle" style="background:linear-gradient(135deg,#f59e0b,#d97706);font-size:11px;">LC</div><span>Lunar Creative</span></div></td>
+              <td style="font-weight:700;">$12,400.00</td>
+              <td style="color:var(--text2);">20 أكت 2023</td>
+              <td><span class="badge overdue">متأخر</span></td>
+              <td><button class="action-btn">⋮</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- COMPLAINTS PAGE -->
+    <div class="page" id="page-complaints">
+      <div class="page-header">
+        <h1>الشكاوى والدعم</h1>
+      </div>
+
+      <div class="stats-grid stats-grid-3" style="margin-bottom:20px;">
+        <div class="stat-card">
+          <div class="stat-header"><span class="stat-label">إجمالي التذاكر</span><div class="stat-icon blue">🎫</div></div>
+          <div class="stat-value">1,284</div>
+          <div class="stat-change up">↑ 5.2%</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header"><span class="stat-label">متوسط وقت الاستجابة</span><div class="stat-icon amber">⏱</div></div>
+          <div class="stat-value">2س 45د</div>
+          <div class="stat-change down">↓ 12%</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header"><span class="stat-label">غير مُعيَّنة</span><div class="stat-icon red">❗</div></div>
+          <div class="stat-value">12</div>
+          <div class="stat-change down">↓ 2%</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">تذاكر الدعم النشطة</div>
+          <div class="card-actions">
+            <button class="action-btn" style="padding:7px 14px;font-size:13px;">⊟ تصفية</button>
+            <button class="action-btn" style="padding:7px 14px;font-size:13px;">↕ ترتيب</button>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>رقم التذكرة</th>
+              <th>الموضوع</th>
+              <th>العميل</th>
+              <th>الأولوية</th>
+              <th>مُعيَّن إلى</th>
+              <th>الحالة</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="ticket-id">#TC-1024</span></td>
+              <td style="max-width:200px;font-size:13px;">تعذّر تصدير التقرير المالي الشهري</td>
+              <td><div class="client-cell"><div class="avatar-circle" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8);font-size:11px;">GC</div><span>Global Corp</span></div></td>
+              <td><span class="badge high">عالية</span></td>
+              <td style="font-size:13px;color:var(--text2);">Sarah Miller</td>
+              <td><span class="badge in-progress">قيد التنفيذ</span></td>
+            </tr>
+            <tr>
+              <td><span class="ticket-id">#TC-1025</span></td>
+              <td style="max-width:200px;font-size:13px;">إعادة ضبط تخطيط الأدوات بعد التحديث</td>
+              <td><div class="client-cell"><div class="avatar-circle" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9);font-size:11px;">AS</div><span>Acme Systems</span></div></td>
+              <td><span class="badge medium">متوسطة</span></td>
+              <td style="font-size:13px;color:var(--text2);">David Chen</td>
+              <td><span class="badge open">مفتوح</span></td>
+            </tr>
+            <tr>
+              <td><span class="ticket-id">#TC-1026</span></td>
+              <td style="max-width:200px;font-size:13px;">بطء في الاستجابة بمنطقة آسيا-باسيفيك</td>
+              <td><div class="client-cell"><div class="avatar-circle" style="background:linear-gradient(135deg,#10b981,#059669);font-size:11px;">ZD</div><span>Zen Design</span></div></td>
+              <td><span class="badge low">منخفضة</span></td>
+              <td style="font-size:13px;color:var(--text3);font-style:italic;">غير مُعيَّن</td>
+              <td><span class="badge open">مفتوح</span></td>
+            </tr>
+            <tr>
+              <td><span class="ticket-id">#TC-1027</span></td>
+              <td style="max-width:200px;font-size:13px;">انتهاء جلسة تسجيل الدخول على الجوال</td>
+              <td><div class="client-cell"><div class="avatar-circle" style="background:linear-gradient(135deg,#f59e0b,#d97706);font-size:11px;">NS</div><span>Next Step Co.</span></div></td>
+              <td><span class="badge medium">متوسطة</span></td>
+              <td style="font-size:13px;color:var(--text2);">Alex Rivera</td>
+              <td><span class="badge resolved">محلول</span></td>
+            </tr>
+            <tr>
+              <td><span class="ticket-id">#TC-1028</span></td>
+              <td style="max-width:200px;font-size:13px;">تناقض في بيانات الفاتورة #4492</td>
+              <td><div class="client-cell"><div class="avatar-circle" style="background:linear-gradient(135deg,#ec4899,#db2777);font-size:11px;">FL</div><span>Flux Labs</span></div></td>
+              <td><span class="badge high">عالية</span></td>
+              <td style="font-size:13px;color:var(--text2);">Sarah Miller</td>
+              <td><span class="badge in-progress">قيد التنفيذ</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="table-footer">
+          <span>عرض 5 من 1,284 تذكرة</span>
+          <div class="pagination">
+            <button class="page-btn">‹</button>
+            <button class="page-btn active">1</button>
+            <button class="page-btn">2</button>
+            <button class="page-btn">›</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TEAM PAGE -->
+    <div class="page" id="page-team">
+      <div class="page-header">
+        <h1>إدارة الفريق</h1>
+      </div>
+
+      <div class="stats-grid stats-grid-3" style="margin-bottom:20px;">
+        <div class="stat-card">
+          <div class="stat-header"><span class="stat-label">إجمالي الأعضاء</span><div class="stat-icon blue">👥</div></div>
+          <div class="stat-value">42</div>
+          <div class="stat-change up">↑ 5% من الشهر الماضي</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header"><span class="stat-label">نشطون الآن</span><div class="stat-icon green">🟢</div></div>
+          <div class="stat-value">18</div>
+          <div class="stat-change up">عبر 3 مناطق</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header"><span class="stat-label">توزيع الأقسام</span><div class="stat-icon purple">🥧</div></div>
+          <div class="stat-value">3</div>
+          <div class="stat-change up">مبيعات · دعم · تسويق</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="filter-chips">
+            <button class="chip active">الكل</button>
+            <button class="chip">مبيعات</button>
+            <button class="chip">دعم</button>
+            <button class="chip">تسويق</button>
+          </div>
+          <div style="font-size:13px;color:var(--text2);">ترتيب حسب: <span style="color:var(--text);">مؤخراً أُضيف</span></div>
+        </div>
+        <div class="team-grid">
+          <div class="team-card">
+            <div class="team-avatar" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9);">
+              SJ
+              <div class="status-dot" style="background:var(--accent3);"></div>
+            </div>
+            <div class="team-name">Sarah Jenkins</div>
+            <div class="team-role">قائدة المبيعات</div>
+            <div class="team-email">s.jenkins@nexuscrm.com</div>
+            <div class="team-perf">
+              <span>الأداء</span>
+              <strong>48 صفقة مُغلقة</strong>
+            </div>
+            <div class="team-actions">
+              <button>عرض الملف</button>
+              <button class="msg">رسالة</button>
+            </div>
+          </div>
+          <div class="team-card">
+            <div class="team-avatar" style="background:linear-gradient(135deg,#f59e0b,#d97706);">
+              MT
+              <div class="status-dot" style="background:var(--accent4);"></div>
+            </div>
+            <div class="team-name">Marcus Thorne</div>
+            <div class="team-role">وكيل دعم</div>
+            <div class="team-email">m.thorne@nexuscrm.com</div>
+            <div class="team-perf">
+              <span>الأداء</span>
+              <strong>120 قضية محلولة</strong>
+            </div>
+            <div class="team-actions">
+              <button>عرض الملف</button>
+              <button class="msg">رسالة</button>
+            </div>
+          </div>
+          <div class="team-card">
+            <div class="team-avatar" style="background:linear-gradient(135deg,#10b981,#059669);">
+              AC
+              <div class="status-dot" style="background:var(--accent3);"></div>
+            </div>
+            <div class="team-name">Aiden Clark</div>
+            <div class="team-role">مدير حسابات</div>
+            <div class="team-email">a.clark@nexuscrm.com</div>
+            <div class="team-perf">
+              <span>الأداء</span>
+              <strong>$2.4M خط أنابيب</strong>
+            </div>
+            <div class="team-actions">
+              <button>عرض الملف</button>
+              <button class="msg">رسالة</button>
+            </div>
+          </div>
+          <div class="team-card">
+            <div class="team-avatar" style="background:linear-gradient(135deg,#ec4899,#db2777);">
+              LM
+              <div class="status-dot" style="background:var(--accent3);"></div>
+            </div>
+            <div class="team-name">Lena Meyer</div>
+            <div class="team-role">مديرة تسويق</div>
+            <div class="team-email">l.meyer@nexuscrm.com</div>
+            <div class="team-perf">
+              <span>الأداء</span>
+              <strong>14 حملة</strong>
+            </div>
+            <div class="team-actions">
+              <button>عرض الملف</button>
+              <button class="msg">رسالة</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS PAGE -->
+    <div class="page" id="page-settings">
+      <div class="page-header">
+        <h1>الإعدادات</h1>
+      </div>
+      <div class="settings-grid">
+        <div>
+          <div class="settings-nav">
+            <div class="settings-nav-item active">👤 إعدادات الملف الشخصي</div>
+            <div class="settings-nav-item">🔒 أمان الحساب</div>
+            <div class="settings-nav-item">🔔 الإشعارات</div>
+            <div class="settings-nav-item">👥 مساحة العمل</div>
+            <div class="settings-nav-item">💳 الفوترة</div>
+            <div class="settings-nav-item">🔗 API والتكاملات</div>
+          </div>
+        </div>
+        <div>
+          <!-- Profile -->
+          <div class="card settings-section" style="padding:24px;margin-bottom:20px;">
+            <div class="settings-section-title">الملف الشخصي</div>
+            <div class="settings-section-desc">إدارة ملفك الشخصي العام والمعلومات الشخصية.</div>
+            <div class="profile-avatar-wrap">
+              <div class="profile-avatar-big">AJ</div>
+              <div>
+                <div style="font-weight:700;margin-bottom:4px;">Alex Johnson</div>
+                <div style="font-size:13px;color:var(--text2);margin-bottom:8px;">مدير النمو الأول</div>
+                <button class="action-btn" style="font-size:13px;padding:6px 14px;">تغيير الصورة ✏️</button>
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label">الاسم الكامل</label>
+                <input type="text" class="form-input" value="Alex Johnson">
+              </div>
+              <div class="form-group">
+                <label class="form-label">البريد الإلكتروني</label>
+                <input type="email" class="form-input" value="alex.johnson@nexuscrm.com">
+              </div>
+              <div class="form-group">
+                <label class="form-label">المسمى الوظيفي</label>
+                <input type="text" class="form-input" value="Senior Growth Manager">
+              </div>
+              <div class="form-group">
+                <label class="form-label">رقم الهاتف</label>
+                <input type="tel" class="form-input" value="+1 (555) 000-0000">
+              </div>
+            </div>
+            <button class="btn-primary">حفظ التغييرات</button>
+          </div>
+
+          <!-- Security -->
+          <div class="card settings-section" style="padding:24px;margin-bottom:20px;">
+            <div class="settings-section-title">أمان الحساب</div>
+            <div class="settings-section-desc">احرص على أمان حسابك بمعايير الحماية الحديثة.</div>
+            <div class="security-grid">
+              <div class="security-card">
+                <h3>🔑 تغيير كلمة المرور</h3>
+                <div class="form-group" style="margin-bottom:10px;">
+                  <label class="form-label">كلمة المرور الحالية</label>
+                  <input type="password" class="form-input" value="••••••••">
+                </div>
+                <div class="form-group" style="margin-bottom:14px;">
+                  <label class="form-label">كلمة المرور الجديدة</label>
+                  <input type="password" class="form-input" value="••••••••">
+                </div>
+                <a style="font-size:13px;color:var(--accent);cursor:pointer;">تحديث كلمة المرور</a>
+              </div>
+              <div class="security-card">
+                <h3>🛡 التحقق الثنائي <span class="two-fa-badge">مفعّل</span></h3>
+                <p style="font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:14px;">أضف طبقة حماية إضافية لحسابك بتفعيل التحقق الثنائي.</p>
+                <button class="action-btn" style="width:100%;padding:10px;font-size:13px;">إعداد 2FA</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Notifications -->
+          <div class="card settings-section" style="padding:24px;">
+            <div class="settings-section-title">تفضيلات الإشعارات</div>
+            <div class="settings-section-desc">تحكم في كيفية وتوقيت إشعاراتك.</div>
+            <table class="notif-table">
+              <thead>
+                <tr>
+                  <th>النشاط</th>
+                  <th>بريد</th>
+                  <th>دفع</th>
+                  <th>رسالة</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><div style="font-weight:600;font-size:13px;">تعيين عميل محتمل جديد</div><div style="font-size:11px;color:var(--text2);">إشعار عند تعيين عميل محتمل لك</div></td>
+                  <td><div class="checkbox">✓</div></td>
+                  <td><div class="checkbox">✓</div></td>
+                  <td><div class="checkbox unchecked">✓</div></td>
+                </tr>
+                <tr>
+                  <td><div style="font-weight:600;font-size:13px;">تحديث الصفقة</div><div style="font-size:11px;color:var(--text2);">تحديثات على الصفقات التي تتابعها</div></td>
+                  <td><div class="checkbox">✓</div></td>
+                  <td><div class="checkbox unchecked">✓</div></td>
+                  <td><div class="checkbox unchecked">✓</div></td>
+                </tr>
+                <tr>
+                  <td><div style="font-weight:600;font-size:13px;">تنبيهات الأمان</div><div style="font-size:11px;color:var(--text2);">تسجيلات دخول جديدة أو تغييرات</div></td>
+                  <td><div class="checkbox">✓</div></td>
+                  <td><div class="checkbox">✓</div></td>
+                  <td><div class="checkbox">✓</div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HELP PAGE -->
+    <div class="page" id="page-help">
+      <div class="help-hero">
+        <h1>مركز الدعم والمساعدة</h1>
+        <p>ابحث عن إجابات، شاهد الدروس، أو تواصل مع فريق الدعم.</p>
+        <div class="help-search">
+          <span class="s-icon">🔍</span>
+          <input type="text" placeholder="كيف يمكنني مساعدتك اليوم؟">
+        </div>
+      </div>
+
+      <div class="help-cats">
+        <div class="help-cat">
+          <div class="help-cat-icon">🚀</div>
+          <h3>البدء السريع</h3>
+          <p>إعداد الحساب، دعوات الفريق، والتهيئة الأولى.</p>
+        </div>
+        <div class="help-cat">
+          <div class="help-cat-icon">💳</div>
+          <h3>الفوترة والاشتراك</h3>
+          <p>الفواتير، ترقية الباقة، وطرق الدفع.</p>
+        </div>
+        <div class="help-cat">
+          <div class="help-cat-icon">🔧</div>
+          <h3>استكشاف الأخطاء</h3>
+          <p>مشكلات التكامل، أخطاء المزامنة، وتوافق المتصفح.</p>
+        </div>
+        <div class="help-cat">
+          <div class="help-cat-icon">📚</div>
+          <h3>أساسيات NexusCRM</h3>
+          <p>جهات الاتصال، إدارة مسارات العمل، والتقارير.</p>
+        </div>
+      </div>
+
+      <div class="help-articles-grid">
+        <div class="card" style="padding:22px;">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;">
+            <span style="color:var(--accent);font-size:15px;">📈</span>
+            <div class="card-title">المقالات الشائعة</div>
+          </div>
+          <div class="article-item">
+            <span style="font-size:14px;">كيفية مزامنة Google Calendar؟</span>
+            <span style="color:var(--accent);">›</span>
+          </div>
+          <div class="article-item">
+            <span style="font-size:14px;">تخصيص لوحة تحكم المبيعات</span>
+            <span style="color:var(--accent);">›</span>
+          </div>
+          <div class="article-item">
+            <span style="font-size:14px;">إضافة أعضاء فريق إلى مساحة العمل</span>
+            <span style="color:var(--accent);">›</span>
+          </div>
+          <div class="article-item">
+            <span style="font-size:14px;">تصدير التقارير إلى CSV أو PDF</span>
+            <span style="color:var(--accent);">›</span>
+          </div>
+          <div class="article-item">
+            <span style="font-size:14px;">إعداد أتمتة سير العمل</span>
+            <span style="color:var(--accent);">›</span>
+          </div>
+        </div>
+        <div>
+          <div class="help-cta">
+            <h3>هل تحتاج مزيداً من المساعدة؟</h3>
+            <p>فريق الدعم متاح 24/7 للإجابة على أي استفسار.</p>
+            <button class="btn-chat">💬 بدء محادثة مباشرة</button>
+            <button class="btn-ticket">🎫 إرسال تذكرة دعم</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- NOTIFICATIONS PANEL -->
+<div class="overlay" id="overlay" onclick="toggleNotif()"></div>
+<div class="notif-panel" id="notifPanel">
+  <div class="notif-panel-header">
+    <h3>الإشعارات</h3>
+    <span class="notif-count">لديك 3 تنبيهات جديدة لم تُقرأ بعد</span>
+    <span class="mark-all">تحديد الكل كمقروء</span>
+  </div>
+  <div class="notif-list">
+    <div class="notif-item">
+      <div class="notif-icon-wrap" style="background:rgba(79,110,247,0.15);">📅</div>
+      <div class="notif-content">
+        <h4>تذكير: متابعة العميل أحمد علي</h4>
+        <p>العميل مهتم بعرض الأسعار الجديد. يرجى التواصل معه لتأكيد الطلب قبل نهاية اليوم.</p>
+        <div class="notif-actions">
+          <button class="notif-btn primary">اتصال الآن</button>
+          <button class="notif-btn sec">تأجيل</button>
+        </div>
+        <div class="notif-time">منذ 5 دقائق</div>
+      </div>
+    </div>
+    <div class="notif-item">
+      <div class="notif-icon-wrap" style="background:rgba(6,214,160,0.15);">🚚</div>
+      <div class="notif-content">
+        <h4>تم تحديث حالة الطلب #12845</h4>
+        <p>تم شحن الطلب الخاص بشركة "النقدم للحلول التقنية" وهو في طريقه للتسليم حالياً.</p>
+        <div class="notif-time">منذ ساعة</div>
+      </div>
+    </div>
+    <div class="notif-item">
+      <div class="notif-icon-wrap" style="background:rgba(245,158,11,0.15);">⚠️</div>
+      <div class="notif-content">
+        <h4>تنبيه: نفاذ كمية منتج</h4>
+        <p>وصل مخزون "أجهزة الراوتر الذكية" إلى الحد الأدنى (5 قطع فقط).</p>
+        <div class="notif-time">منذ 3 ساعات</div>
+      </div>
+    </div>
+    <div class="notif-item">
+      <div class="notif-icon-wrap" style="background:rgba(124,58,237,0.15);">👤</div>
+      <div class="notif-content">
+        <h4>تمت إضافة عميل محتمل جديد</h4>
+        <p>تم تحويل بيانات "سارة محمود" من نظام التسويق إلى قائمتك.</p>
+        <div class="notif-time">أمس</div>
+      </div>
+    </div>
+  </div>
+  <div class="notif-footer">
+    <a>⚙️ الإعدادات</a>
+    <a>عرض جميع الإشعارات ›</a>
+  </div>
+</div>
+
+<script>
+  function goToApp() {
+    document.getElementById('loginPage').style.display = 'none';
+    document.getElementById('appShell').style.display = 'grid';
+  }
+
+  function showPage(page, el) {
+    // Hide all pages
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + page).classList.add('active');
+
+    // Update nav
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    el.classList.add('active');
+
+    // Update topbar
+    const titles = {
+      dashboard: 'لوحة التحكم',
+      clients: 'العملاء',
+      sales: 'المبيعات',
+      complaints: 'الشكاوى والدعم',
+      team: 'إدارة الفريق',
+      settings: 'الإعدادات',
+      help: 'مركز المساعدة'
+    };
+
+    const actions = {
+      dashboard: '+ إنشاء جديد',
+      clients: '+ إضافة عميل',
+      sales: '+ إنشاء فاتورة',
+      complaints: '+ تذكرة جديدة',
+      team: '+ دعوة عضو',
+      settings: 'حفظ التغييرات',
+      help: ''
+    };
+
+    document.getElementById('topbarTitle').textContent = titles[page] || page;
+    document.getElementById('topbarAction').textContent = actions[page] || '+ إنشاء';
+    document.getElementById('topbarAction').style.display = actions[page] === '' ? 'none' : 'flex';
+  }
+
+  function toggleNotif() {
+    const panel = document.getElementById('notifPanel');
+    const overlay = document.getElementById('overlay');
+    panel.classList.toggle('show');
+    overlay.classList.toggle('show');
+  }
+
+  // Chip filter interactivity
+  document.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', function() {
+      this.closest('.filter-chips').querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+
+  // Settings nav interactivity
+  document.querySelectorAll('.settings-nav-item').forEach(item => {
+    item.addEventListener('click', function() {
+      document.querySelectorAll('.settings-nav-item').forEach(i => i.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
